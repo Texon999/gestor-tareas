@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Task Manager</title>
+  <link rel="stylesheet" href="assets/outpout.css" />
+  <style>
+    @keyframes scale-in {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-scale-in {
+      animation: scale-in 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900">
+
+  <div class="fixed top-0 left-0 w-96 h-96 bg-indigo-500 rounded-full opacity-10 blur-3xl pointer-events-none -translate-x-1/2 -translate-y-1/2"></div>
+  <div class="fixed bottom-0 right-0 w-96 h-96 bg-violet-600 rounded-full opacity-10 blur-3xl pointer-events-none translate-x-1/2 translate-y-1/2"></div>
+
+ 
+  <header class="bg-slate-900 border-b border-slate-700/50 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+     
+      <div class="flex items-center gap-3">
+        <span class="font-semibold text-white text-lg">Task Manager</span>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-bold text-sm" id="user-avatar">?</div>
+          <span class="text-slate-300 text-sm font-medium hidden sm:block" id="user-name">...</span>
+        </div>
+        <button id="logout-btn"
+          class="text-sm text-slate-400 hover:text-red-400 border border-slate-600/60 hover:border-red-500/50 px-3 py-1.5 rounded-lg transition">
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 relative z-10">
+    <div id="error-msg" class="hidden bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg px-4 py-3 mb-6 text-sm"></div>
+
+
+    <div class="flex gap-2 mb-6">
+      <button id="tab-tasks" onclick="showTab('tasks')"
+        class="px-4 py-2 rounded-lg font-medium text-sm transition bg-linear-to-r from-cyan-700 via-sky-700 to-sky-800 text-white shadow-md">
+        Mis Tareas
+      </button>
+      <button id="tab-reports" onclick="showTab('reports')"
+        class="px-4 py-2 rounded-lg font-medium text-sm transition bg-slate-700/50 text-slate-300 border border-slate-600/50 hover:bg-slate-700">
+        Reportes
+      </button>
+    </div>
+
+
+    <section id="section-tasks">
+    
+      <div class="bg-slate-800/60 backdrop-blur border border-slate-700/50 rounded-2xl shadow-2xl p-6 mb-6">
+        <h2 class="text-lg font-semibold text-white mb-4">Nueva Tarea</h2>
+        <form id="task-form" novalidate>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-300 mb-1.5" for="task-title">Título *</label>
+              <input id="task-title" type="text" placeholder="Título de la tarea"
+                class="w-full bg-slate-900/60 border border-slate-600/60 rounded-lg px-3 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition" />
+              <span id="task-title-error" class="hidden text-red-400 text-xs mt-1 block"></span>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-300 mb-1.5" for="task-status">Estado</label>
+              <select id="task-status"
+                class="w-full bg-slate-900/60 border border-slate-600/60 rounded-lg px-3 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition">
+                <option value="pending">Pendiente</option>
+                <option value="in-progress">En progreso</option>
+                <option value="done">Completada</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-300 mb-1.5" for="task-description">Descripción</label>
+            <textarea id="task-description" rows="2" placeholder="Descripción opcional"
+              class="w-full bg-slate-900/60 border border-slate-600/60 rounded-lg px-3 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition resize-none"></textarea>
+          </div>
+          <button id="task-submit-btn" type="submit"
+            class="bg-linear-to-r from-cyan-700 via-sky-700 to-sky-800 hover:opacity-90 text-white font-semibold px-6 py-2.5 rounded-lg transition disabled:opacity-60 disabled:cursor-not-allowed shadow-md">
+            Crear Tarea
+          </button>
+        </form>
+      </div>
+
+
+      <div class="bg-slate-800/60 backdrop-blur border border-slate-700/50 rounded-2xl shadow-2xl p-6">
+        <h2 class="text-lg font-semibold text-white mb-4">Mis tareas</h2>
+        <div id="task-list">
+          <p class="text-slate-400 text-sm text-center py-8">Cargando tareas...</p>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="section-reports" class="hidden">
+      <div class="bg-slate-800/60 backdrop-blur border border-slate-700/50 rounded-2xl shadow-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold text-white">Reporte de tareas por usuario</h2>
+          <button id="refresh-report-btn"
+            class="text-sm text-indigo-400 hover:text-indigo-300 transition">Actualizar</button>
+        </div>
+        <div id="report-content">
+          <p class="text-slate-400 text-sm text-center py-8">Cargando reporte...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeDeleteModal()"></div>
+    
+
+    <div class="relative bg-slate-800 border border-slate-700/50 rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scale-in">
+
+      <div class="flex justify-center mb-4">
+        <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
+          <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+      </div>
+
+      <h3 class="text-lg font-semibold text-white text-center mb-2">¿Eliminar tarea?</h3>
+      <p class="text-slate-400 text-sm text-center mb-6">Esta acción no se puede deshacer. La tarea será eliminada permanentemente.</p>
+
+
+      <div class="flex gap-3">
+        <button onclick="closeDeleteModal()" 
+          class="flex-1 px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-white font-medium rounded-lg transition">
+          Cancelar
+        </button>
+        <button id="confirm-delete-btn" onclick="confirmDelete()" 
+          class="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white font-medium rounded-lg transition">
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
